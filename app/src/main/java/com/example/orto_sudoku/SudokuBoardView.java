@@ -58,6 +58,11 @@ public class SudokuBoardView extends View {
     private void init() {
         setBackgroundColor(0xFFFFFFFF);
 
+        // permitir recibir toques
+        setClickable(true);
+        setFocusable(true);
+        setFocusableInTouchMode(true);
+
         thinPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         thinPaint.setStyle(Paint.Style.STROKE);
         thinPaint.setStrokeWidth(2);
@@ -116,6 +121,7 @@ public class SudokuBoardView extends View {
     public void setSolution(int[][] sol) {
         if (sol == null) {
             solution = null;
+            invalidate();
             return;
         }
         solution = new int[SIZE][SIZE];
@@ -126,6 +132,7 @@ public class SudokuBoardView extends View {
     public void setGivens(boolean[][] g) {
         if (g == null) {
             givens = null;
+            invalidate();
             return;
         }
         givens = new boolean[SIZE][SIZE];
@@ -219,32 +226,45 @@ public class SudokuBoardView extends View {
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (cellSize <= 0) return super.onTouchEvent(event);
-        // manejar solo ACTION_UP para evitar dobles disparos
-        if (event.getAction() == MotionEvent.ACTION_UP) {
-            float x = event.getX();
-            float y = event.getY();
-            int col = (int) (x / cellSize);
-            int row = (int) (y / cellSize);
-            if (col < 0) col = 0;
-            if (col >= SIZE) col = SIZE - 1;
-            if (row < 0) row = 0;
-            if (row >= SIZE) row = SIZE - 1;
 
-            selectedRow = row;
-            selectedCol = col;
-            invalidate();
+        float x = event.getX();
+        float y = event.getY();
+        int col = (int) (x / cellSize);
+        int row = (int) (y / cellSize);
+        if (col < 0) col = 0;
+        if (col >= SIZE) col = SIZE - 1;
+        if (row < 0) row = 0;
+        if (row >= SIZE) row = SIZE - 1;
 
-            if (cellTouchListener != null) {
-                cellTouchListener.onCellSelected(row, col);
-            }
-            performClick();
-            return true;
+        switch (event.getAction()) {
+            case MotionEvent.ACTION_DOWN:
+                // marcar selección inmediatamente
+                selectedRow = row;
+                selectedCol = col;
+                invalidate();
+                // asegúrate de consumir el evento para recibir ACTION_UP
+                return true;
+
+            case MotionEvent.ACTION_UP:
+                // confirmar selección y notificar listener
+                selectedRow = row;
+                selectedCol = col;
+                invalidate();
+
+                if (cellTouchListener != null) {
+                    cellTouchListener.onCellSelected(row, col);
+                }
+                performClick();
+                return true;
+
+            default:
+                return super.onTouchEvent(event);
         }
-        return super.onTouchEvent(event);
     }
 
     @Override
     public boolean performClick() {
-        return super.performClick();
+        super.performClick();
+        return true;
     }
 }

@@ -13,7 +13,6 @@ import androidx.annotation.Nullable;
 public class SudokuBoardView extends View {
     private static final int SIZE = 9;
     private int [][] board = new int[SIZE][SIZE];
-
     private Paint thinPaint;
     private Paint thickPaint;
     private Paint numberPaint;

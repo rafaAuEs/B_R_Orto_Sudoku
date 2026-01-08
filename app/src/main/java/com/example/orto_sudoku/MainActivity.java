@@ -32,7 +32,9 @@ public class MainActivity extends AppCompatActivity {
             startActivity(it);
         });
 
-        scores.setOnClickListener(v -> Toast.makeText(this, "Puntaciones (pendiente)", Toast.LENGTH_SHORT).show());
+        scores.setOnClickListener(v -> {
+            startActivity(new Intent(this, ScoresActivity.class));
+        });
 
         exit.setOnClickListener(v -> finish());
     }
